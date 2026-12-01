@@ -54,7 +54,7 @@ main{padding:16px 0 40px}
  header{display:none}
  .wrap{max-width:none;padding:0}
  main{padding:0}
- .grid{grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:4px}
+ .grid{grid-template-columns:repeat(var(--pcols,var(--cols)),minmax(0,1fr));gap:4px}
  .card{padding:4px;border:1px solid #ddd;break-inside:avoid;page-break-inside:avoid}
  .cat h2{break-after:avoid;page-break-after:avoid;margin-bottom:6px}
  .cat h3{break-after:avoid;page-break-after:avoid;margin:9px 0 5px}
@@ -156,5 +156,8 @@ applySize();
 render();
 
 function applySize(){const[c,r]=document.getElementById('sz').value.split('|');
- document.body.style.setProperty('--cols',c); document.body.style.setProperty('--ratio',r);}
+ const w=window.innerWidth, sc=w<450?3:w<600?4:c;
+ document.body.style.setProperty('--cols',sc); document.body.style.setProperty('--pcols',c);
+ document.body.style.setProperty('--ratio',r);}
+window.addEventListener('resize',()=>applySize());
 </script></body></html>
