@@ -24,6 +24,9 @@ nav a.new.on{background:#0a7;color:#fff;border-color:#0a7}
 .nbadge{position:absolute;top:0;right:0;background:#0a7;color:#fff;font-size:8.5px;font-weight:700;padding:1px 4px;z-index:2}
 nav a.sale.on{background:#c00;color:#fff;border-color:#c00}
 .cat h2.sale{border-bottom-color:#c00;color:#c00}
+nav a.seam{color:#6a3fb5;border-color:#6a3fb5;font-weight:700}
+nav a.seam.on{background:#6a3fb5;color:#fff;border-color:#6a3fb5}
+.cat h2.seam{border-bottom-color:#6a3fb5;color:#6a3fb5}
 .cat h3{font-size:11.5px;margin:12px 0 6px;padding-bottom:3px;border-bottom:1px solid #bbb;letter-spacing:.05em;text-transform:uppercase;color:#444}
 .off{position:absolute;top:0;left:0;background:#c00;color:#fff;font-size:9px;font-weight:700;padding:1px 4px;z-index:2}
 nav a span{opacity:.6;font-size:11px}
@@ -105,28 +108,31 @@ function card(p){
    <div class="nm">${p.t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>
    <div class="sz">${sizes(p.sz)}</div></a>`;
 }
+function isSeam(p){ return String(p.ft||'').toLowerCase().includes('seamless'); }
 function match(p){ if(p.gone) return false;
  if(!q) return true; return (p.s+' '+p.ft).toLowerCase().includes(q); }
 
 function render(){
  const ns=DATA.prods.filter(p=>p.sale&&match(p)).length;
  const nn=DATA.prods.filter(p=>p.new&&match(p)).length;
+ const nm=DATA.prods.filter(p=>isSeam(p)&&match(p)).length;
  nav.innerHTML=`<a href="#" data-c="NEW" class="new ${cur==='NEW'?'on':''}">NEW <span>${nn}</span></a>`+
   `<a href="#" data-c="SALE" class="sale ${cur==='SALE'?'on':''}">SALE <span>${ns}</span></a>`+
+  `<a href="#" data-c="SEAMLESS" class="seam ${cur==='SEAMLESS'?'on':''}">SEAMLESS <span>${nm}</span></a>`+
   DATA.cats.map(c=>{
    const n=DATA.prods.filter(p=>p.ty===c&&match(p)).length;
    return `<a href="#" data-c="${c}" class="${cur===c?'on':''}">${c} <span>${n}</span></a>`}).join('');
  let total=0, parts=[];
- if(cur==='SALE'||cur==='NEW'){
-   const isNew=cur==='NEW';
-   const all=sortList(DATA.prods.filter(p=>(isNew?p.new:p.sale)&&match(p))); total=all.length;
+ if(cur==='SALE'||cur==='NEW'||cur==='SEAMLESS'){
+   const isNew=cur==='NEW', isSm=cur==='SEAMLESS';
+   const all=sortList(DATA.prods.filter(p=>(isNew?p.new:isSm?isSeam(p):p.sale)&&match(p))); total=all.length;
    let inner='';
    for(const c of DATA.cats){
      const list=all.filter(p=>p.ty===c);
      if(!list.length) continue;
      inner+=`<h3>${c} (${list.length})</h3><div class="grid">`+list.map(card).join('')+`</div>`;
    }
-   parts.push(`<section class="cat"><h2 class="${isNew?'new':'sale'}">${cur} (${total})</h2>${inner}</section>`);
+   parts.push(`<section class="cat"><h2 class="${isNew?'new':isSm?'seam':'sale'}">${cur} (${total})</h2>${inner}</section>`);
  } else {
    const cats = cur==='*'?DATA.cats:[cur];
    for(const c of cats){
